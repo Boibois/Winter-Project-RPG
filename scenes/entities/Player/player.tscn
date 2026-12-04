@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://c7p5dflngbvjj"]
+
+[ext_resource type="Texture2D" uid="uid://dd14yvscw8gcd" path="res://assets/sprites/player/Warrior_Blue.png" id="1_p4mhq"]
+[ext_resource type="Script" uid="uid://bqkvehhf4ljgk" path="res://scenes/entities/Player/player.gd" id="1_ykoo8"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ykoo8"]
+radius = 23.0
+
+[sub_resource type="Animation" id="Animation_ykoo8"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_ewbqj"]
+resource_name = "idle"
+length = 0.6
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5]
+}
+
+[sub_resource type="Animation" id="Animation_i5r0j"]
+resource_name = "run"
+length = 0.6
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [6, 7, 8, 9, 10, 11]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_txxmm"]
+_data = {
+&"RESET": SubResource("Animation_ykoo8"),
+&"idle": SubResource("Animation_ewbqj"),
+&"run": SubResource("Animation_i5r0j")
+}
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_a7m52"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o8fb4"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_tihqr"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2x42r"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_n8q02"]
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_ti5ly"]
+states/Start/position = Vector2(200, 100.1875)
+states/idle/node = SubResource("AnimationNodeAnimation_a7m52")
+states/idle/position = Vector2(364.5, 100.09375)
+states/run/node = SubResource("AnimationNodeAnimation_o8fb4")
+states/run/position = Vector2(533, 100.1875)
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_tihqr"), "idle", "run", SubResource("AnimationNodeStateMachineTransition_2x42r"), "run", "idle", SubResource("AnimationNodeStateMachineTransition_n8q02")]
+
+[node name="Player" type="CharacterBody2D" unique_id=1477008506]
+script = ExtResource("1_ykoo8")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=955340007]
+position = Vector2(0, -32)
+texture = ExtResource("1_p4mhq")
+hframes = 6
+vframes = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1814583763]
+shape = SubResource("CircleShape2D_ykoo8")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=408013669]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1090251858]
+libraries/ = SubResource("AnimationLibrary_txxmm")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1691625776]
+tree_root = SubResource("AnimationNodeStateMachine_ti5ly")
+anim_player = NodePath("../AnimationPlayer")
