@@ -7,7 +7,7 @@
 radius = 23.0
 
 [sub_resource type="Animation" id="Animation_ykoo8"]
-length = 0.001
+length = 0.6
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -18,7 +18,39 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [0]
+"values": [12]
+}
+
+[sub_resource type="Animation" id="Animation_txxmm"]
+resource_name = "attack_down"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [24, 25, 27, 28, 29, 30]
+}
+
+[sub_resource type="Animation" id="Animation_a7m52"]
+resource_name = "attack_right"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [12, 13, 14, 15, 16, 17]
 }
 
 [sub_resource type="Animation" id="Animation_ewbqj"]
@@ -59,6 +91,8 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_txxmm"]
 _data = {
 &"RESET": SubResource("Animation_ykoo8"),
+&"attack_down": SubResource("Animation_txxmm"),
+&"attack_right": SubResource("Animation_a7m52"),
 &"idle": SubResource("Animation_ewbqj"),
 &"run": SubResource("Animation_i5r0j")
 }
@@ -92,6 +126,7 @@ position = Vector2(0, -32)
 texture = ExtResource("1_p4mhq")
 hframes = 6
 vframes = 8
+frame = 12
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1814583763]
 shape = SubResource("CircleShape2D_ykoo8")
@@ -102,5 +137,6 @@ shape = SubResource("CircleShape2D_ykoo8")
 libraries/ = SubResource("AnimationLibrary_txxmm")
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1691625776]
+active = false
 tree_root = SubResource("AnimationNodeStateMachine_ti5ly")
 anim_player = NodePath("../AnimationPlayer")
