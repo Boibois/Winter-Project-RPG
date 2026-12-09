@@ -1,12 +1,7 @@
 extends CharacterBody2D
 
-enum State {
-	IDLE,
-	RUN,
-	ATTACK,
-	DEAD
-}
-
+var attack_speed: float = 0.6
+enum State {IDLE, RUN, ATTACK, DEAD}
 
 @export_category("Stats")
 @export var speed: int = 400
@@ -19,9 +14,27 @@ var move_direction: Vector2 = Vector2(0,0)
 
 func _ready() -> void:
 	animation_tree.set_active(true)
+	
+func attack() -> void:
+	if state == State.ATTACK:
+		return
+	state = State.ATTACK
+	var mouse_pos: Vector2 = get_global_mouse_position()
+	var attack_dir: Vector2 = (mouse_pos - global_position).normalized()
+	$Sprite2D.flip_h = attack_dir.x < 0 and abs(attack_dir.x) >= abs(attack_dir.y)
+	animation_tree.set("parameter/attack/BlendSpace2D/Blend_position", attack_dir)
+	update_animation()
+	
+	await get_tree().create_timer(attack_speed).timeout
+	state = State.IDLE
+	
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		attack()
 
 func _physics_process(_delta: float) -> void:
-	movement_loop()
+	if not state == State.ATTACK:
+		movement_loop()
 
 func movement_loop() -> void:
 	move_direction.x = int(Input.is_action_pressed("right")) - int(Input.is_action_pressed("left"))
@@ -40,13 +53,13 @@ func movement_loop() -> void:
 
 	if motion != Vector2.ZERO and state == State.IDLE:
 		state = State.RUN
-		update_animtion()
+		update_animation()
 	elif motion == Vector2.ZERO and state == State.RUN:
 		state = State.IDLE
-		update_animtion()
+		update_animation()
 		
 
-func update_animtion() -> void:
+func update_animation() -> void:
 	match state:
 		State.IDLE:
 			animation_playback.travel("idle")
