@@ -90,6 +90,7 @@ tracks/0/keys = {
 [sub_resource type="Animation" id="Animation_i5r0j"]
 resource_name = "run"
 length = 0.6
+loop_mode = 1
 step = 0.1
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -140,7 +141,7 @@ blend_mode = 1
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_rprfm"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_tdpkt"]
-graph_offset = Vector2(84.93286, 226.08966)
+graph_offset = Vector2(-352.88165, 36.69791)
 nodes/output/position = Vector2(580, 160)
 nodes/BlendSpace2D/node = SubResource("AnimationNodeBlendSpace2D_yjoys")
 nodes/BlendSpace2D/position = Vector2(110, 140)
@@ -155,7 +156,6 @@ animation = &"idle"
 animation = &"run"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_tihqr"]
-advance_mode = 2
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2x42r"]
 
@@ -166,18 +166,17 @@ advance_mode = 2
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_10k7e"]
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_m4her"]
-advance_mode = 2
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_ti5ly"]
 states/Start/position = Vector2(200, 100.1875)
 states/attack/node = SubResource("AnimationNodeBlendTree_tdpkt")
-states/attack/position = Vector2(434.65002, 192.98999)
+states/attack/position = Vector2(458.65002, 184.48999)
 states/idle/node = SubResource("AnimationNodeAnimation_a7m52")
 states/idle/position = Vector2(358, 100.09375)
 states/run/node = SubResource("AnimationNodeAnimation_o8fb4")
 states/run/position = Vector2(533, 100.1875)
 transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_tihqr"), "idle", "run", SubResource("AnimationNodeStateMachineTransition_2x42r"), "run", "idle", SubResource("AnimationNodeStateMachineTransition_n8q02"), "idle", "attack", SubResource("AnimationNodeStateMachineTransition_ehmxp"), "run", "attack", SubResource("AnimationNodeStateMachineTransition_10k7e"), "attack", "idle", SubResource("AnimationNodeStateMachineTransition_m4her")]
-graph_offset = Vector2(124.650024, 38.98999)
+graph_offset = Vector2(-30.00018, 36.237495)
 
 [node name="Player" type="CharacterBody2D" unique_id=1477008506]
 script = ExtResource("1_ykoo8")

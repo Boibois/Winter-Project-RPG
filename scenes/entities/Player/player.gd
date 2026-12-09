@@ -1,69 +1,95 @@
+
 extends CharacterBody2D
 
 var attack_speed: float = 0.6
+
 enum State {IDLE, RUN, ATTACK, DEAD}
 
 @export_category("Stats")
 @export var speed: int = 400
 
 var state: State = State.IDLE
-var move_direction: Vector2 = Vector2(0,0)
+var move_direction: Vector2 = Vector2.ZERO
 
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var animation_playback: AnimationNodeStateMachinePlayback = $AnimationTree["parameters/playback"]
 
+
 func _ready() -> void:
 	animation_tree.set_active(true)
-	
+
+
 func attack() -> void:
-	if state == State.ATTACK:
+	if state == State.ATTACK or state == State.DEAD:
 		return
+
 	state = State.ATTACK
+
+	# Stop movement while attacking
+	velocity = Vector2.ZERO
+
 	var mouse_pos: Vector2 = get_global_mouse_position()
 	var attack_dir: Vector2 = (mouse_pos - global_position).normalized()
+
 	$Sprite2D.flip_h = attack_dir.x < 0 and abs(attack_dir.x) >= abs(attack_dir.y)
-	animation_tree.set("parameter/attack/BlendSpace2D/Blend_position", attack_dir)
+
+	animation_tree.set("parameters/attack/BlendSpace2D/blend_position", attack_dir)
+
 	update_animation()
-	
+
 	await get_tree().create_timer(attack_speed).timeout
-	state = State.IDLE
-	
+
+	if state == State.ATTACK:
+		state = State.IDLE
+		update_animation()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		attack()
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			attack()
+
 
 func _physics_process(_delta: float) -> void:
-	if not state == State.ATTACK:
+	if state != State.ATTACK and state != State.DEAD:
 		movement_loop()
+
 
 func movement_loop() -> void:
 	move_direction.x = int(Input.is_action_pressed("right")) - int(Input.is_action_pressed("left"))
 	move_direction.y = int(Input.is_action_pressed("down")) - int(Input.is_action_pressed("up"))
-	var motion: Vector2 = move_direction.normalized() * speed
-	set_velocity(motion)
+
+	velocity = move_direction.normalized() * speed
 	move_and_slide()
-	
-	# Sprite flipping (only in idle/run)
-	if state == State.IDLE or State.RUN:
+
+	# Flip sprite based on horizontal movement
+	if state == State.IDLE or state == State.RUN:
 		if move_direction.x < -0.01:
 			$Sprite2D.flip_h = true
 		elif move_direction.x > 0.01:
 			$Sprite2D.flip_h = false
 
+	# Improved movement animation detection
+	if move_direction.length() > 0.01:
+		if state != State.RUN:
+			state = State.RUN
+			update_animation()
+	else:
+		if state != State.IDLE:
+			state = State.IDLE
+			update_animation()
 
-	if motion != Vector2.ZERO and state == State.IDLE:
-		state = State.RUN
-		update_animation()
-	elif motion == Vector2.ZERO and state == State.RUN:
-		state = State.IDLE
-		update_animation()
-		
 
 func update_animation() -> void:
 	match state:
 		State.IDLE:
 			animation_playback.travel("idle")
+
 		State.RUN:
 			animation_playback.travel("run")
+
 		State.ATTACK:
 			animation_playback.travel("attack")
+
+		State.DEAD:
+			animation_playback.travel("dead")
